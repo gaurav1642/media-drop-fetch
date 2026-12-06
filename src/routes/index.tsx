@@ -15,6 +15,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { fetchMedia } from "@/lib/cobalt.functions";
 import { fetchMetadata, fetchThumbnail, type MediaMetadata } from "@/lib/metadata.functions";
+import { triggerDownload } from "@/lib/browser-download";
 import {
   PLAN_LIMITS,
   type Plan,
@@ -180,22 +181,11 @@ function Home() {
     setDownloading(true);
     const filename = buildFilename(r);
     try {
-      const res = await fetch(r.url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const blob = await res.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(blobUrl);
+      triggerDownload(r.url, filename);
       toast.success("Download started");
     } catch (err) {
       console.error("Direct download failed:", err);
-      toast.error("Browser blocked the direct save — opening in a new tab so you can save manually.");
-      window.open(r.url, "_blank", "noopener,noreferrer");
+      toast.error("Couldn't start the download. Fetch the link again and try once more.");
     } finally {
       setDownloading(false);
     }
@@ -218,7 +208,7 @@ function Home() {
   const handleCopyLink = async () => {
     if (!result) return;
     try {
-      await navigator.clipboard.writeText(result.url);
+      await navigator.clipboard.writeText(new URL(result.url, window.location.origin).toString());
       setCopied(true);
       toast.success("Direct link copied");
       setTimeout(() => setCopied(false), 1500);

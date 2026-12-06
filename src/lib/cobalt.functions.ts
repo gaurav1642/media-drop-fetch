@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PLAN_LIMITS, clampQuality, audioAllowed, type Plan } from "@/lib/plan";
+import { isSafeUpstream, signMediaUrl } from "@/lib/media-proxy.server";
 
 const InputSchema = z.object({
   url: z
@@ -176,12 +177,30 @@ export const fetchMedia = createServerFn({ method: "POST" })
       const json = res.data;
 
       if (json.status === "tunnel" || json.status === "redirect") {
-        return { ok: true as const, url: json.url, filename: json.filename };
+        if (!isSafeUpstream(json.url)) {
+          return { ok: false as const, error: "The source returned an invalid download link. Please try again." };
+        }
+        const signingSecret = process.env["LOVABLE_API_KEY"];
+        if (!signingSecret) {
+          return { ok: false as const, error: "Downloads are temporarily unavailable. Please try again later." };
+        }
+        const downloadUrl = await signMediaUrl(json.url, json.filename, signingSecret);
+        return { ok: true as const, url: downloadUrl, filename: json.filename };
       }
 
       if (json.status === "picker") {
         const first = json.picker?.[0];
-        if (first) return { ok: true as const, url: first.url, filename: undefined };
+        if (first) {
+          if (!isSafeUpstream(first.url)) {
+            return { ok: false as const, error: "The source returned an invalid download link. Please try again." };
+          }
+          const signingSecret = process.env["LOVABLE_API_KEY"];
+          if (!signingSecret) {
+            return { ok: false as const, error: "Downloads are temporarily unavailable. Please try again later." };
+          }
+          const downloadUrl = await signMediaUrl(first.url, undefined, signingSecret);
+          return { ok: true as const, url: downloadUrl, filename: undefined };
+        }
         continue;
       }
 

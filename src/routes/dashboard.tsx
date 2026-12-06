@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchMedia } from "@/lib/cobalt.functions";
+import { triggerDownload } from "@/lib/browser-download";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -196,19 +197,9 @@ function Dashboard() {
         toast.error(res.error);
         return;
       }
-      const blobRes = await fetch(res.url);
-      if (!blobRes.ok) throw new Error(`HTTP ${blobRes.status}`);
-      const blob = await blobRes.blob();
-      const blobUrl = URL.createObjectURL(blob);
       const plat = (row.platform ?? "media").toLowerCase().replace(/[^a-z0-9]/g, "");
       const filename = res.filename ?? `mediadrop-${plat}-${Date.now()}.mp4`;
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(blobUrl);
+      triggerDownload(res.url, filename);
       toast.success("Download started");
     } catch (err) {
       console.error(err);
