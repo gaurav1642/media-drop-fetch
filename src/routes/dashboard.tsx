@@ -27,7 +27,18 @@ import {
 
 export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
-  head: () => ({ meta: [{ title: "Dashboard — MediaDrop" }] }),
+  head: () => ({
+    meta: [
+      { title: "Dashboard — MediaDrop" },
+      { name: "description", content: "Review your saved media links and recent download activity in MediaDrop." },
+      { property: "og:title", content: "Dashboard — MediaDrop" },
+      { property: "og:description", content: "Review your saved media links and recent download activity in MediaDrop." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Dashboard — MediaDrop" },
+      { name: "twitter:description", content: "Review your saved media links and recent download activity in MediaDrop." },
+    ],
+  }),
 });
 
 type DownloadRow = {

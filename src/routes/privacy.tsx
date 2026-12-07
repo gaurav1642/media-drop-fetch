@@ -7,6 +7,12 @@ export const Route = createFileRoute("/privacy")({
     meta: [
       { title: "Privacy Policy — MediaDrop" },
       { name: "description", content: "How MediaDrop handles your data." },
+      { property: "og:title", content: "Privacy Policy — MediaDrop" },
+      { property: "og:description", content: "Learn how MediaDrop uses account details, saved links, and service data." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Privacy Policy — MediaDrop" },
+      { name: "twitter:description", content: "Learn how MediaDrop uses account details, saved links, and service data." },
       { property: "og:url", content: "/privacy" },
     ],
     links: [{ rel: "canonical", href: "/privacy" }],

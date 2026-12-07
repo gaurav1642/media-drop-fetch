@@ -20,6 +20,12 @@ export const Route = createFileRoute("/login")({
     meta: [
       { title: "Sign in — MediaDrop" },
       { name: "description", content: "Sign in to MediaDrop with email or Google." },
+      { property: "og:title", content: "Sign in — MediaDrop" },
+      { property: "og:description", content: "Sign in to MediaDrop to manage your account and saved media history." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Sign in — MediaDrop" },
+      { name: "twitter:description", content: "Sign in to MediaDrop to manage your account and saved media history." },
     ],
   }),
 });

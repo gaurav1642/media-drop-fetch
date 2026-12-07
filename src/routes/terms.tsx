@@ -7,6 +7,12 @@ export const Route = createFileRoute("/terms")({
     meta: [
       { title: "Terms of Service — MediaDrop" },
       { name: "description", content: "MediaDrop terms of service." },
+      { property: "og:title", content: "Terms of Service — MediaDrop" },
+      { property: "og:description", content: "Review the terms for using MediaDrop, including acceptable use and copyright requirements." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Terms of Service — MediaDrop" },
+      { name: "twitter:description", content: "Review the terms for using MediaDrop, including acceptable use and copyright requirements." },
       { property: "og:url", content: "/terms" },
     ],
     links: [{ rel: "canonical", href: "/terms" }],

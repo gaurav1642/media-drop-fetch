@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { isSafeUpstream, sanitizeFilename, verifyMediaUrl } from "@/lib/media-proxy.server";
 
 const QuerySchema = z.object({
   u: z.string().min(1).max(4096),
@@ -21,6 +20,7 @@ export const Route = createFileRoute("/api/public/stream")({
   server: {
     handlers: {
       GET: async ({ request }) => {
+        const { isSafeUpstream, sanitizeFilename, verifyMediaUrl } = await import("@/lib/media-proxy.server");
         const requestUrl = new URL(request.url);
         const parsed = QuerySchema.safeParse({
           u: requestUrl.searchParams.get("u") ?? undefined,
